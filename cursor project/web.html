@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agentic AI Interview Evaluation System (Demo)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1120;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --accent-strong: #4f46e5;
+      --danger: #ef4444;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+      --card-radius: 16px;
+      --transition-fast: 0.15s ease-out;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      width: 100%;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: conic-gradient(from 180deg, #6366f1, #22c55e, #f97316, #6366f1);
+      padding: 2px;
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.7);
+    }
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: radial-gradient(circle at 20% 0%, #1d4ed8 0, #020617 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c7d2fe;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 14px;
+    }
+    .brand-text-title {
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+    }
+    .brand-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .tab-button {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .tab-button span.badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #e5e7eb;
+    }
+    .tab-button.active {
+      background: var(--accent-soft);
+      border-color: rgba(99, 102, 241, 0.6);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+    .tab-button.admin {
+      border-color: rgba(248, 250, 252, 0.1);
+    }
+    .pill-danger {
+      border-radius: 999px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(127, 29, 29, 0.45);
+      color: #fecaca;
+      padding: 4px 12px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-danger-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.9);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: radial-gradient(circle at top left, #1f2937 0, #020617 65%);
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      padding: 18px 18px 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% -20%, rgba(244, 114, 182, 0.12), transparent 50%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .card-body {
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+    input::placeholder, textarea::placeholder { color: #6b7280; }
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(129, 140, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7);
+      background: rgba(17, 24, 39, 0.95);
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), opacity var(--transition-fast);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #f9fafb;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.7);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 35px rgba(79, 70, 229, 0.9);
+    }
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text);
+    }
+    .btn[disabled] {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+    }
+    .badge-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .badge-soft-strong {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: rgba(22, 163, 74, 0.5);
+      color: #bbf7d0;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 1);
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15, #f97316);
+      width: 0%;
+      transition: width 0.25s ease-out;
+    }
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .question-text {
+      font-size: 14px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .question-count {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .pill {
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+    .pill-dot-medium { background: #facc15; }
+    .pill-dot-hard { background: #fb923c; }
+    .pill-dot-danger { background: #ef4444; }
+    .section-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 1);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .speaking-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #f97316;
+      box-shadow: 0 0 8px rgba(248, 171, 88, 0.8);
+    }
+    .status-dot.ok {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+    }
+    .status-dot.bad {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.9);
+    }
+    .flex-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .flex-space {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .text-muted { color: var(--text-muted); font-size: 12px; }
+    .text-xs { font-size: 11px; }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .score-card {
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      background: radial-gradient(circle at top, #020617 0, #020617 60%);
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .score-label {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .score-value {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .score-leading {
+      color: #a5b4fc;
+    }
+    .score-ok { color: #bbf7d0; }
+    .score-fair { color: #fcd34d; }
+    .score-low { color: #fecaca; }
+    .list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .list li { margin-bottom: 4px; }
+    .violation-list {
+      max-height: 120px;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding-right: 4px;
+    }
+    .violation-item {
+      font-size: 11px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .camera-preview {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: #000;
+      max-height: 220px;
+      object-fit: cover;
+    }
+    .tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+    .alert {
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .alert-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .admin-table th,
+    .admin-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      text-align: left;
+    }
+    .admin-table th {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 11px;
+    }
+    .admin-table tr:hover td {
+      background: rgba(15, 23, 42, 0.9);
+    }
+    .badge-rec {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .badge-strong { background: rgba(22, 163, 74, 0.28); color: #bbf7d0; }
+    .badge-hire { background: rgba(56, 189, 248, 0.28); color: #e0f2fe; }
+    .badge-borderline { background: rgba(245, 158, 11, 0.24); color: #fef3c7; }
+    .badge-reject { background: rgba(239, 68, 68, 0.24); color: #fee2e2; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-1 { margin-top: 4px; }
+    .mb-1 { margin-bottom: 4px; }
+    .mb-2 { margin-bottom: 8px; }
+    .pill-small {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(30, 64, 175, 0.4);
+      border: 1px solid rgba(129, 140, 248, 0.6);
+      color: #c7d2fe;
+    }
+    .sr-only {
+      border: 0;
+      clip: rect(0, 0, 0, 0);
+      height: 1px;
+      width: 1px;
+      margin: -1px;
+      overflow: hidden;
+      padding: 0;
+      position: absolute;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">
+          <div class="brand-logo-inner">AI</div>
+        </div>
+        <div>
+          <div class="brand-text-title">Agentic Interview Evaluator</div>
+          <div class="brand-text-sub">
+            Adaptive questions • Proctored • AI‑summarised
+          </div>
+        </div>
+      </div>
+      <nav>
+        <button class="tab-button active" data-tab="candidate">
+          Candidate
+          <span class="badge">Live Demo</span>
+        </button>
+        <button class="tab-button" data-tab="admin">
+          Admin
+          <span class="badge">Read‑only</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- LEFT: MAIN CONTENT -->
+      <section id="pane-main">
+        <!-- Candidate view -->
+        <div id="candidate-pane" class="card">
+          <div class="card-header">
+            <div>
+              <div class="tag">Candidate workspace</div>
+              <div class="card-title" id="candidate-card-title">
+                Register & start your assessment
+              </div>
+              <div class="card-subtitle" id="candidate-card-subtitle">
+                Upload your resume, then complete 30 technical, 30 aptitude,
+                and 5 speaking questions. Everything runs locally in this demo.
+              </div>
+            </div>
+            <div id="candidate-pill" class="pill">
+              <span class="pill-dot"></span>
+              Idle
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- STEP 1: Registration -->
+            <div id="candidate-step-register">
+              <form id="register-form">
+                <div class="form-row">
+                  <div>
+                    <label for="name">Full name</label>
+                    <input id="name" type="text" required placeholder="Jane Doe" />
+                  </div>
+                  <div>
+                    <label for="email">Email</label>
+                    <input id="email" type="email" required placeholder="jane@example.com" />
+                  </div>
+                </div>
+                <div class="form-row mt-2">
+                  <div>
+                    <label for="experience">Experience level</label>
+                    <select id="experience" required>
+                      <option value="">Select…</option>
+                      <option value="Fresher">Fresher</option>
+                      <option value="Junior">Junior</option>
+                      <option value="Mid">Mid</option>
+                      <option value="Senior">Senior</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="role">Applied role</label>
+                    <input id="role" type="text" required placeholder="e.g. Backend Engineer" />
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <label for="resume">Resume (PDF/DOC, simulated)</label>
+                  <input id="resume" type="file" accept=".pdf,.doc,.docx" />
+                  <div class="text-xs mt-1">
+                    In this demo your file never leaves the browser; we just
+                    simulate AI‑based skill extraction.
+                  </div>
+                </div>
+                <div class="mt-3 flex-space">
+                  <button type="submit" class="btn btn-primary" id="btn-start">
+                    <span>Analyze resume & generate questions</span>
+                  </button>
+                  <div class="text-xs">
+                    Powered by a mocked LLM inside this HTML file.
+                  </div>
+                </div>
+              </form>
+              <div id="skill-preview" class="mt-3 text-xs" style="display:none;">
+                <span class="text-muted">Detected skill focus:</span>
+                <div class="chips" id="skill-chips"></div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Assessment -->
+            <div id="candidate-step-assessment" style="display:none;">
+              <div class="flex-space mb-2">
+                <div class="section-indicator">
+                  <span id="section-label">Technical section</span>
+                  <span>•</span>
+                  <span id="question-counter" class="question-count">Q1 of 65</span>
+                </div>
+                <div id="difficulty-pill" class="pill">
+                  <span id="difficulty-dot" class="pill-dot"></span>
+                  <span id="difficulty-label">Medium</span>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div id="progress-bar" class="progress-bar"></div>
+              </div>
+              <div class="mt-2 question-meta">
+                <div id="question-type-label">Technical · Adaptive</div>
+                <div class="text-xs">
+                  Answer clearly and concisely. Speaking items require microphone.
+                </div>
+              </div>
+              <div id="question-text" class="question-text">
+                <!-- filled by JS -->
+              </div>
+
+              <div id="answer-area-text">
+                <label for="answer-input">Your answer</label>
+                <textarea
+                  id="answer-input"
+                  rows="4"
+                  placeholder="Type your reasoning and final answer here…"
+                ></textarea>
+              </div>
+
+              <div id="answer-area-speaking" style="display:none;">
+                <div class="flex-space mb-1">
+                  <label>Speaking response (30–60 seconds)</label>
+                  <span class="badge-soft">
+                    <span class="status-dot" id="mic-status-dot"></span>
+                    <span id="mic-status-label">Mic idle</span>
+                  </span>
+                </div>
+                <div class="flex-row">
+                  <button type="button" class="btn btn-primary" id="btn-start-record">
+                    Start recording
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btn-stop-record" disabled>
+                    Stop & save
+                  </button>
+                </div>
+                <div class="speaking-status" id="speaking-status-text">
+                  Grant microphone permission when asked. We keep audio in memory only.
+                </div>
+              </div>
+
+              <div class="mt-3 flex-space">
+                <button type="button" class="btn btn-secondary" id="btn-skip">
+                  Skip question
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-next">
+                  Submit & next
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Summary -->
+            <div id="candidate-step-summary" style="display:none;">
+              <div class="flex-space">
+                <div>
+                  <div class="tag">Assessment summary</div>
+                  <div class="card-title">AI‑style report (simulated)</div>
+                  <div class="card-subtitle">
+                    Technical, aptitude, and speaking scores with recommendation.
+                  </div>
+                </div>
+                <div class="badge-soft badge-soft-strong">
+                  <span class="status-dot ok"></span>
+                  Complete
+                </div>
+              </div>
+
+              <div class="score-grid mt-2">
+                <div class="score-card">
+                  <div class="score-label">Technical</div>
+                  <div id="score-technical" class="score-value score-leading">–</div>
+                </div>
+                <div class="score-card">
+                  <div class="score-label">Aptitude</div>
+                  <div id="score-aptitude" class="score-value score-ok">–</div>
+                </div>
+                <div class="score-card">
+                  <div class="score-label">Speaking</div>
+                  <div id="score-speaking" class="score-value score-fair">–</div>
+                </div>
+              </div>
+
+              <div class="mt-2 score-card">
+                <div class="flex-space mb-1">
+                  <div class="score-label">Overall score</div>
+                  <span id="rec-badge" class="badge-rec badge-borderline">PENDING</span>
+                </div>
+                <div id="score-overall" class="score-value">–</div>
+              </div>
+
+              <div class="mt-2">
+                <div class="tag">Strengths</div>
+                <ul id="summary-strengths" class="list mt-1"></ul>
+              </div>
+              <div class="mt-2">
+                <div class="tag">Areas to improve</div>
+                <ul id="summary-weaknesses" class="list mt-1"></ul>
+              </div>
+              <div class="mt-2">
+                <div class="tag">Proctoring notes</div>
+                <ul id="summary-proctor" class="list mt-1"></ul>
+              </div>
+              <div class="mt-3 flex-space">
+                <button type="button" class="btn btn-secondary" onclick="window.print()">
+                  Save page as PDF
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-reset">
+                  Restart demo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin view -->
+        <div id="admin-pane" class="card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <div class="tag">Admin console</div>
+              <div class="card-title">Compare candidates & review logs</div>
+              <div class="card-subtitle">
+                This demo stores only the current session in memory for review.
+              </div>
+            </div>
+            <span class="pill-small">Demo admin / password: admin123</span>
+          </div>
+          <div class="card-body">
+            <div id="admin-login">
+              <div class="form-row">
+                <div>
+                  <label for="admin-email">Admin email</label>
+                  <input id="admin-email" type="email" placeholder="admin@example.com" />
+                </div>
+                <div>
+                  <label for="admin-pass">Password</label>
+                  <input id="admin-pass" type="password" placeholder="admin123" />
+                </div>
+              </div>
+              <div class="mt-3 flex-space">
+                <button class="btn btn-primary" id="btn-admin-login">Sign in</button>
+                <div class="text-xs">
+                  For the demo, any email + password <strong>admin123</strong> works.
+                </div>
+              </div>
+              <div id="admin-login-error" class="text-xs mt-1" style="display:none;color:#fecaca;">
+                Invalid password. Hint: admin123
+              </div>
+            </div>
+
+            <div id="admin-dashboard" style="display:none;">
+              <div class="flex-space mb-1">
+                <div class="badge-soft">
+                  <span class="status-dot ok"></span>
+                  Live session snapshot
+                </div>
+                <button class="btn btn-secondary" id="btn-admin-logout">Log out</button>
+              </div>
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Role</th>
+                    <th>Tech</th>
+                    <th>Apt</th>
+                    <th>Speak</th>
+                    <th>Overall</th>
+                    <th>Rec.</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-table-body">
+                  <!-- filled by JS -->
+                </tbody>
+              </table>
+              <div class="mt-2">
+                <div class="tag">Proctoring violations</div>
+                <div id="admin-violations" class="violation-list">
+                  <!-- filled by JS -->
+                </div>
+              </div>
+              <div class="mt-2">
+                <div class="tag">Audio responses (speaking)</div>
+                <ul id="admin-audio-list" class="list mt-1"></ul>
+              </div>
+              <div class="mt-2">
+                <button class="btn btn-secondary" onclick="window.print()">
+                  Download report as PDF (print)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: PROCTORING / STATUS -->
+      <section id="pane-side">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="tag">Proctoring</div>
+              <div class="card-title">Webcam & focus monitor</div>
+              <div class="card-subtitle">
+                Keep your camera on and stay in this tab.
+              </div>
+            </div>
+            <div id="proctor-pill" class="pill-danger" style="display:flex;">
+              <div class="pill-danger-dot"></div>
+              <span id="proctor-pill-text">Inactive</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <video id="camera-preview" class="camera-preview" autoplay playsinline muted></video>
+            <div class="mt-1 flex-space">
+              <div class="badge-soft">
+                <span class="status-dot" id="camera-status-dot"></span>
+                <span id="camera-status-label">Camera idle</span>
+              </div>
+              <button class="btn btn-secondary" id="btn-toggle-camera">
+                Enable camera
+              </button>
+            </div>
+            <div class="alert mt-2">
+              <div class="alert-icon">!</div>
+              <div>
+                Proctoring events (tab switches, camera off) will be logged locally
+                and included in your summary and admin view.
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="tag">Live violations</div>
+              <div id="violation-list" class="violation-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-header">
+            <div>
+              <div class="tag">Runtime</div>
+              <div class="card-title">Session performance & status</div>
+              <div class="card-subtitle">
+                Everything runs in‑browser; no network calls in this demo.
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="score-grid">
+              <div class="score-card">
+                <div class="score-label">Latency</div>
+                <div class="score-value score-ok" id="latency-label">
+                  &lt; 10 ms
+                </div>
+              </div>
+              <div class="score-card">
+                <div class="score-label">UI smoothness</div>
+                <div class="score-value score-leading">60 FPS</div>
+              </div>
+              <div class="score-card">
+                <div class="score-label">Concurrent users</div>
+                <div class="score-value score-fair">Browser‑limited</div>
+              </div>
+            </div>
+            <div class="mt-2 text-xs">
+              This single HTML file imitates the production UX while bypassing
+              backend/DB so you can test flows quickly. In a real deployment,
+              these actions would hit FastAPI + PostgreSQL.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- Simple in-browser "backend" state ---
+    const TOTAL_TECH = 30;
+    const TOTAL_APT = 30;
+    const TOTAL_SPEAK = 5;
+    const TOTAL_Q = TOTAL_TECH + TOTAL_APT + TOTAL_SPEAK;
+
+    const techPool = [
+      { text: "Explain the time and space complexity of quicksort.", category: "Algorithms" },
+      { text: "Design a REST API for a ride-sharing application.", category: "System Design" },
+      { text: "What are transactions in PostgreSQL and how do ACID properties work?", category: "Databases" },
+      { text: "Compare synchronous vs asynchronous programming in JavaScript.", category: "JavaScript" },
+      { text: "How would you design a scalable logging system for microservices?", category: "System Design" },
+      { text: "Explain how indexes work in relational databases and when they can hurt performance.", category: "Databases" },
+      { text: "What is a race condition and how do you prevent it?", category: "Concurrency" },
+      { text: "Explain event loop in Node.js.", category: "JavaScript" },
+      { text: "How would you design authentication and authorization in a multi-tenant SaaS?", category: "Security" },
+      { text: "Describe the CAP theorem and its implications for distributed systems.", category: "System Design" },
+      { text: "Explain the difference between strong and eventual consistency.", category: "System Design" },
+      { text: "How do you prevent SQL injection?", category: "Security" },
+      { text: "Explain optimistic vs pessimistic locking.", category: "Databases" },
+      { text: "Describe how garbage collection works in modern languages (e.g., Java, Go).", category: "Languages" },
+      { text: "What is dependency injection and why is it useful?", category: "Architecture" },
+      { text: "How would you design a rate limiter for an API?", category: "System Design" },
+      { text: "Explain the difference between monolith and microservices.", category: "Architecture" },
+      { text: "How would you debug a memory leak in a production service?", category: "Observability" },
+      { text: "Describe horizontal vs vertical scaling.", category: "Scaling" },
+      { text: "What are idempotent operations and where are they important?", category: "APIs" },
+      { text: "Explain how JWT-based authentication works and its risks.", category: "Security" },
+      { text: "How would you design a chat application backend?", category: "System Design" },
+      { text: "Describe how to implement pagination efficiently on large datasets.", category: "Databases" },
+      { text: "Explain ACID vs BASE in the context of databases.", category: "Databases" },
+      { text: "What is CQRS and when might you use it?", category: "Architecture" },
+      { text: "Explain how a message queue (e.g., Kafka, RabbitMQ) helps decouple services.", category: "Messaging" },
+      { text: "How would you design the schema for an e-commerce cart system?", category: "Databases" },
+      { text: "Explain what a deadlock is and how to avoid it.", category: "Concurrency" },
+      { text: "Describe a time you improved performance of a slow query or endpoint.", category: "Performance" },
+      { text: "How do you secure secrets (API keys, passwords) in production?", category: "Security" }
+    ];
+
+    const aptPool = [
+      "A train travels 120 km in 2 hours and 30 minutes. What is its average speed in km/hr?",
+      "If 3x + 5 = 20, what is the value of x?",
+      "A bag has 5 red, 4 blue, and 3 green balls. What is the probability of drawing a blue ball?",
+      "Complete the sequence: 2, 6, 12, 20, ?",
+      "If 60% of a class are boys and there are 18 boys, how many students are there in total?",
+      "A shop gives 20% discount on a shirt marked at $1,200. What is the selling price?",
+      "If a worker can finish a job in 10 days, how many days will 2 workers need (same speed)?",
+      "How many diagonals does a hexagon have?",
+      "If the ratio of A's salary to B's salary is 3:4 and B earns $40,000, what does A earn?",
+      "A clock shows 3:15. What is the angle between the hour and minute hands?",
+      "If the perimeter of a square is 48 cm, what is the area?",
+      "A sum doubles in 8 years at simple interest. What is the rate of interest per annum?",
+      "In a code language, CAT is written as DBU. How is DOG written?",
+      "If 15% of 200 is x, what is x?",
+      "Two consecutive even numbers sum to 46. What are they?",
+      "What is 40% of 250?",
+      "If 5 workers can complete a task in 12 days, how many workers are needed to finish in 8 days?",
+      "Simplify: 3/5 + 2/15",
+      "Find the missing term: 5, 11, 23, 47, ?",
+      "If the radius of a circle doubles, how does its area change?",
+      "If a die is rolled, what is the probability of getting a number greater than 4?",
+      "A man walks 3 km north, then 4 km east. How far is he from the starting point?",
+      "What is 15% of 80?",
+      "If the average of 3 numbers is 24, what is their sum?",
+      "Solve for y: 4y - 8 = 0",
+      "A car travels 150 km in 3 hours. What is the speed?",
+      "What is the next number: 1, 1, 2, 3, 5, 8, ?",
+      "If 25% of a number is 45, what is the number?",
+      "Find the simple interest on $1,000 at 5% per annum for 3 years.",
+      "Which is greater: 3/4 or 4/5?"
+    ];
+
+    const speakPool = [
+      "Introduce yourself and describe a project you are most proud of.",
+      "Explain a complex technical concept to a non-technical stakeholder.",
+      "Describe a time you worked in a team and resolved a disagreement.",
+      "Walk through how you debug a tricky production issue.",
+      "Share how you prioritize tasks when you have multiple deadlines."
+    ];
+
+    const DIFFICULTIES = ["easy", "medium", "hard"];
+
+    const state = {
+      candidate: null,
+      skills: [],
+      questions: [],
+      answers: [],
+      currentIndex: 0,
+      currentDifficultyIndex: 1, // start at medium
+      technicalScore: 0,
+      aptitudeScore: 0,
+      speakingScore: 0,
+      overallScore: 0,
+      recommendation: null,
+      proctorEvents: [],
+      speakingAudio: [],
+      cameraStream: null,
+      recording: {
+        mediaRecorder: null,
+        chunks: [],
+        activeQuestionId: null
+      }
+    };
+
+    // --- Utility helpers ---
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function sampleArray(arr, count) {
+      const copy = arr.slice();
+      const out = [];
+      while (out.length < count && copy.length) {
+        const idx = Math.floor(Math.random() * copy.length);
+        out.push(copy.splice(idx, 1)[0]);
+      }
+      return out;
+    }
+
+    function difficultyFromIndex(idx) {
+      return DIFFICULTIES[Math.max(0, Math.min(DIFFICULTIES.length - 1, idx))];
+    }
+
+    function titleCase(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function addProctorEvent(type, details) {
+      const event = {
+        type,
+        details,
+        ts: new Date()
+      };
+      state.proctorEvents.push(event);
+      renderProctorEvents();
+    }
+
+    function formatTime(ts) {
+      return ts.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function updateLatencyLabel() {
+      const latency = Math.floor(5 + Math.random() * 5);
+      $("latency-label").textContent = "< " + latency + " ms";
+    }
+
+    // --- Question generation / AI mock ---
+    function mockExtractSkills(name, role, resumeName) {
+      const base = ["Data Structures", "Algorithms", "SQL", "System Design"];
+      if (/frontend|ui|react|angular|vue/i.test(role)) {
+        base.push("JavaScript", "React", "CSS");
+      }
+      if (/backend|api|server|fastapi|django|spring/i.test(role)) {
+        base.push("APIs", "Microservices", "PostgreSQL");
+      }
+      if (/data|ml|ai|analytics/i.test(role)) {
+        base.push("Python", "Machine Learning", "Statistics");
+      }
+      if (resumeName && /devops|kubernetes|docker/i.test(resumeName)) {
+        base.push("DevOps", "Kubernetes", "CI/CD");
+      }
+      const unique = [...new Set(base)];
+      return sampleArray(unique, Math.min(unique.length, 6));
+    }
+
+    function generateQuestionSet(skills) {
+      const techQuestions = sampleArray(techPool, TOTAL_TECH).map((q, idx) => ({
+        id: "tech-" + idx,
+        type: "technical",
+        text: q.text,
+        category: q.category,
+        difficulty: difficultyFromIndex(1) // medium default; will adapt per response
+      }));
+      const aptQuestions = sampleArray(aptPool, TOTAL_APT).map((text, idx) => ({
+        id: "apt-" + idx,
+        type: "aptitude",
+        text,
+        category: "Aptitude",
+        difficulty: "medium"
+      }));
+      const speakQuestions = sampleArray(speakPool, TOTAL_SPEAK).map((text, idx) => ({
+        id: "speak-" + idx,
+        type: "speaking",
+        text,
+        category: "Communication",
+        difficulty: "medium"
+      }));
+      const all = [...techQuestions, ...aptQuestions, ...speakQuestions];
+      // Shuffle
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      state.questions = all;
+      state.answers = [];
+      state.currentIndex = 0;
+      state.currentDifficultyIndex = 1;
+    }
+
+    // --- Adaptive scoring mock ---
+    function scoreAnswer(question, text) {
+      if (!text || !text.trim()) return 0;
+      const len = text.trim().split(/\s+/).length;
+      let base = Math.min(1, len / 25); // length heuristic
+      // Very rough "quality" check with keywords
+      const goodWords = ["complexity", "scalable", "latency", "trade-off", "cache", "index", "normalize", "monitoring", "observability", "transaction", "deadlock", "race", "concurrency"];
+      const hits = goodWords.filter((w) => text.toLowerCase().includes(w)).length;
+      base += Math.min(0.5, hits * 0.1);
+      base = Math.min(1, base);
+      let difficultyIdx = state.currentDifficultyIndex;
+      if (base > 0.8) difficultyIdx += 1;
+      else if (base < 0.4) difficultyIdx -= 1;
+      state.currentDifficultyIndex = Math.max(0, Math.min(2, difficultyIdx));
+      const difficulty = difficultyFromIndex(state.currentDifficultyIndex);
+      const weight = difficulty === "hard" ? 1.4 : difficulty === "medium" ? 1.0 : 0.7;
+      const score = base * weight;
+      return { score, difficulty, weight };
+    }
+
+    function scoreAptitude(text) {
+      if (!text || !text.trim()) return 0;
+      const len = text.trim().split(/\s+/).length;
+      return Math.min(1, len / 18);
+    }
+
+    function scoreSpeaking(hasAudio, transcriptGuess) {
+      if (!hasAudio) return 0;
+      const base = 0.6 + Math.random() * 0.4;
+      return Math.min(1, base);
+    }
+
+    function computeOverallScores() {
+      const techAnswers = state.answers.filter((a) => a.type === "technical");
+      const aptAnswers = state.answers.filter((a) => a.type === "aptitude");
+      const speakAnswers = state.answers.filter((a) => a.type === "speaking");
+
+      let techWeightedSum = 0;
+      let techWeightTotal = 0;
+      techAnswers.forEach((a) => {
+        techWeightedSum += (a.score || 0) * (a.weight || 1);
+        techWeightTotal += a.weight || 1;
+      });
+      state.technicalScore = techWeightTotal ? techWeightedSum / techWeightTotal : 0;
+
+      let aptSum = 0;
+      aptAnswers.forEach((a) => (aptSum += a.score || 0));
+      state.aptitudeScore = aptAnswers.length ? aptSum / aptAnswers.length : 0;
+
+      let speakSum = 0;
+      speakAnswers.forEach((a) => (speakSum += a.score || 0));
+      state.speakingScore = speakAnswers.length ? speakSum / speakAnswers.length : 0;
+
+      // Weighted: Tech 50%, Apt 30%, Speaking 20%
+      state.overallScore =
+        state.technicalScore * 0.5 +
+        state.aptitudeScore * 0.3 +
+        state.speakingScore * 0.2;
+
+      const s = state.overallScore;
+      if (s >= 0.85) state.recommendation = "Strong Hire";
+      else if (s >= 0.7) state.recommendation = "Hire";
+      else if (s >= 0.55) state.recommendation = "Borderline";
+      else state.recommendation = "Reject";
+    }
+
+    function renderSummary() {
+      computeOverallScores();
+      $("score-technical").textContent = (state.technicalScore * 100).toFixed(0) + "%";
+      $("score-aptitude").textContent = (state.aptitudeScore * 100).toFixed(0) + "%";
+      $("score-speaking").textContent = (state.speakingScore * 100).toFixed(0) + "%";
+      $("score-overall").textContent = (state.overallScore * 100).toFixed(0) + "%";
+
+      const rec = state.recommendation || "Borderline";
+      const recEl = $("rec-badge");
+      recEl.textContent = rec.toUpperCase();
+      recEl.className = "badge-rec";
+      if (rec === "Strong Hire") recEl.classList.add("badge-strong");
+      else if (rec === "Hire") recEl.classList.add("badge-hire");
+      else if (rec === "Borderline") recEl.classList.add("badge-borderline");
+      else recEl.classList.add("badge-reject");
+
+      const strengths = $("summary-strengths");
+      strengths.innerHTML = "";
+      const sList = [];
+      if (state.technicalScore > 0.7) {
+        sList.push("Strong technical depth and solid problem decomposition.");
+      }
+      if (state.aptitudeScore > 0.7) {
+        sList.push("Good quantitative reasoning and pattern recognition.");
+      }
+      if (state.speakingScore > 0.7) {
+        sList.push("Clear verbal communication and structured explanations.");
+      }
+      if (!sList.length) {
+        sList.push("Shows potential but needs more structured explanations and practice.");
+      }
+      sList.forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        strengths.appendChild(li);
+      });
+
+      const weaknesses = $("summary-weaknesses");
+      weaknesses.innerHTML = "";
+      const wList = [];
+      if (state.technicalScore < 0.6) {
+        wList.push("Technical answers lacked precision or missed trade-offs.");
+      }
+      if (state.aptitudeScore < 0.6) {
+        wList.push("Reasoning steps were sometimes incomplete or unclear.");
+      }
+      if (state.speakingScore < 0.6) {
+        wList.push("Spoken answers could be more concise and structured.");
+      }
+      if (!wList.length) {
+        wList.push("No major concerns; candidate could be challenged with senior-level scope.");
+      }
+      wList.forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        weaknesses.appendChild(li);
+      });
+
+      const pList = $("summary-proctor");
+      pList.innerHTML = "";
+      if (!state.proctorEvents.length) {
+        const li = document.createElement("li");
+        li.textContent = "No significant proctoring violations observed.";
+        pList.appendChild(li);
+      } else {
+        state.proctorEvents.forEach((e) => {
+          const li = document.createElement("li");
+          li.textContent = `[${formatTime(e.ts)}] ${e.type} – ${e.details || "No details"}`;
+          pList.appendChild(li);
+        });
+      }
+
+      renderAdminView();
+    }
+
+    // --- Rendering current question ---
+    function updateQuestionUI() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      const idx = state.currentIndex + 1;
+      $("question-counter").textContent = `Q${idx} of ${TOTAL_Q}`;
+      $("section-label").textContent =
+        q.type === "technical"
+          ? "Technical section"
+          : q.type === "aptitude"
+          ? "Aptitude section"
+          : "Speaking section";
+      $("question-type-label").textContent =
+        q.type === "technical"
+          ? "Technical · Adaptive difficulty"
+          : q.type === "aptitude"
+          ? "Aptitude · Logical/quantitative"
+          : "Speaking · Communication & clarity";
+      $("question-text").textContent = q.text;
+      const progress = ((idx - 1) / TOTAL_Q) * 100;
+      $("progress-bar").style.width = progress.toFixed(1) + "%";
+
+      const diff =
+        q.type === "technical" ? difficultyFromIndex(state.currentDifficultyIndex) : q.difficulty;
+      const diffLabel = titleCase(diff);
+      $("difficulty-label").textContent =
+        q.type === "technical" ? diffLabel : "Medium";
+      const dot = $("difficulty-dot");
+      dot.className = "pill-dot";
+      if (diff === "easy") dot.classList.add("pill-dot");
+      else if (diff === "medium") dot.classList.add("pill-dot-medium");
+      else dot.classList.add("pill-dot-hard");
+
+      const isSpeaking = q.type === "speaking";
+      $("answer-area-text").style.display = isSpeaking ? "none" : "block";
+      $("answer-area-speaking").style.display = isSpeaking ? "block" : "none";
+      $("answer-input").value = "";
+
+      if (isSpeaking) {
+        state.recording.activeQuestionId = q.id;
+        $("speaking-status-text").textContent =
+          "Click “Start recording” and speak for 30–60 seconds, then stop.";
+        $("btn-start-record").disabled = false;
+        $("btn-stop-record").disabled = true;
+      }
+
+      // Update candidate pill
+      const cPill = $("candidate-pill");
+      cPill.querySelector(".pill-dot").className = "pill-dot";
+      cPill.querySelector(".pill-dot").style.background = "#22c55e";
+      cPill.lastChild.textContent = " In progress";
+      $("candidate-card-title").textContent = "Live adaptive assessment";
+      $("candidate-card-subtitle").textContent =
+        "Answer one question at a time. Difficulty adapts to your performance.";
+    }
+
+    // --- Proctoring UI ---
+    function renderProctorEvents() {
+      const list = $("violation-list");
+      list.innerHTML = "";
+      state.proctorEvents.slice().reverse().forEach((e) => {
+        const div = document.createElement("div");
+        div.className = "violation-item";
+        div.innerHTML = `<span>${e.type}</span><span class="text-xs">${formatTime(
+          e.ts
+        )}</span>`;
+        list.appendChild(div);
+      });
+
+      const adminV = $("admin-violations");
+      if (adminV) {
+        adminV.innerHTML = "";
+        if (!state.proctorEvents.length) {
+          const div = document.createElement("div");
+          div.className = "text-xs text-muted";
+          div.textContent = "No violations recorded.";
+          adminV.appendChild(div);
+        } else {
+          state.proctorEvents.forEach((e) => {
+            const div = document.createElement("div");
+            div.className = "violation-item";
+            div.innerHTML = `<span>${e.type} – ${e.details || "No details"}</span><span class="text-xs">${formatTime(
+              e.ts
+            )}</span>`;
+            adminV.appendChild(div);
+          });
+        }
+      }
+
+      const pill = $("proctor-pill");
+      const text = $("proctor-pill-text");
+      if (state.proctorEvents.length) {
+        pill.style.display = "flex";
+        text.textContent = `${state.proctorEvents.length} violation${
+          state.proctorEvents.length > 1 ? "s" : ""
+        }`;
+      } else {
+        pill.style.display = "flex";
+        text.textContent = "Clean so far";
+      }
+    }
+
+    function updateCameraStatus(active) {
+      const dot = $("camera-status-dot");
+      const label = $("camera-status-label");
+      if (active) {
+        dot.className = "status-dot ok";
+        label.textContent = "Camera active";
+      } else {
+        dot.className = "status-dot bad";
+        label.textContent = "Camera off / unavailable";
+      }
+    }
+
+    async function toggleCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+        $("camera-preview").srcObject = null;
+        updateCameraStatus(false);
+        addProctorEvent("camera_off", "User disabled camera");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        state.cameraStream = stream;
+        $("camera-preview").srcObject = stream;
+        updateCameraStatus(true);
+        addProctorEvent("camera_on", "Camera enabled");
+      } catch (err) {
+        console.warn("Camera error", err);
+        updateCameraStatus(false);
+        addProctorEvent("camera_off", "Camera permission denied");
+      }
+    }
+
+    // --- Speaking recording ---
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        $("speaking-status-text").textContent =
+          "Your browser does not support microphone recording.";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const recorder = new MediaRecorder(stream);
+        state.recording.mediaRecorder = recorder;
+        state.recording.chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.recording.chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          if (state.recording.chunks.length) {
+            const blob = new Blob(state.recording.chunks, { type: "audio/webm" });
+            const url = URL.createObjectURL(blob);
+            state.speakingAudio.push({
+              questionId: state.recording.activeQuestionId,
+              url
+            });
+            renderAdminAudio();
+          }
+        };
+        recorder.start();
+        $("btn-start-record").disabled = true;
+        $("btn-stop-record").disabled = false;
+        $("mic-status-dot").className = "status-dot";
+        $("mic-status-label").textContent = "Recording…";
+        $("speaking-status-text").textContent =
+          "Recording… speak clearly for 30–60 seconds, then click stop.";
+      } catch (err) {
+        console.warn("Mic error", err);
+        $("speaking-status-text").textContent =
+          "Microphone permission denied or unavailable.";
+      }
+    }
+
+    function stopRecording() {
+      const r = state.recording.mediaRecorder;
+      if (r && r.state !== "inactive") {
+        r.stop();
+      }
+      $("btn-start-record").disabled = false;
+      $("btn-stop-record").disabled = true;
+      $("mic-status-dot").className = "status-dot ok";
+      $("mic-status-label").textContent = "Recorded";
+      $("speaking-status-text").textContent =
+        "Recording saved locally for this demo and visible under Admin > Audio.";
+    }
+
+    function renderAdminAudio() {
+      const list = $("admin-audio-list");
+      if (!list) return;
+      list.innerHTML = "";
+      if (!state.speakingAudio.length) {
+        const li = document.createElement("li");
+        li.textContent = "No speaking responses recorded yet.";
+        list.appendChild(li);
+        return;
+      }
+      state.speakingAudio.forEach((a, idx) => {
+        const li = document.createElement("li");
+        const label = state.questions.find((q) => q.id === a.questionId)?.text || "Speaking item";
+        li.innerHTML = `<span class="text-xs">${idx + 1}. ${label}</span><br/>`;
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.src = a.url;
+        li.appendChild(audio);
+        list.appendChild(li);
+      });
+    }
+
+    // --- Admin rendering ---
+    function renderAdminView() {
+      const tbody = $("admin-table-body");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!state.candidate || !state.answers.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.className = "text-xs text-muted";
+        td.textContent = "No completed candidate session in this demo yet.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${state.candidate.name || "Candidate"}</td>
+        <td>${state.candidate.role || "-"}</td>
+        <td>${(state.technicalScore * 100).toFixed(0)}%</td>
+        <td>${(state.aptitudeScore * 100).toFixed(0)}%</td>
+        <td>${(state.speakingScore * 100).toFixed(0)}%</td>
+        <td>${(state.overallScore * 100).toFixed(0)}%</td>
+        <td>
+          <span class="badge-rec ${
+            state.recommendation === "Strong Hire"
+              ? "badge-strong"
+              : state.recommendation === "Hire"
+              ? "badge-hire"
+              : state.recommendation === "Borderline"
+              ? "badge-borderline"
+              : "badge-reject"
+          }">${(state.recommendation || "Borderline").toUpperCase()}</span>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      renderAdminAudio();
+      renderProctorEvents();
+    }
+
+    // --- Event wiring ---
+    function goToAssessment() {
+      $("candidate-step-register").style.display = "none";
+      $("candidate-step-assessment").style.display = "block";
+      $("candidate-step-summary").style.display = "none";
+      updateQuestionUI();
+    }
+
+    function goToSummary() {
+      $("candidate-step-register").style.display = "none";
+      $("candidate-step-assessment").style.display = "none";
+      $("candidate-step-summary").style.display = "block";
+      renderSummary();
+    }
+
+    function resetDemo() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+      }
+      state.candidate = null;
+      state.skills = [];
+      state.questions = [];
+      state.answers = [];
+      state.currentIndex = 0;
+      state.currentDifficultyIndex = 1;
+      state.technicalScore = 0;
+      state.aptitudeScore = 0;
+      state.speakingScore = 0;
+      state.overallScore = 0;
+      state.recommendation = null;
+      state.proctorEvents = [];
+      state.speakingAudio = [];
+      state.recording = { mediaRecorder: null, chunks: [], activeQuestionId: null };
+
+      $("register-form").reset();
+      $("candidate-step-register").style.display = "block";
+      $("candidate-step-assessment").style.display = "none";
+      $("candidate-step-summary").style.display = "none";
+      $("skill-preview").style.display = "none";
+
+      $("candidate-card-title").textContent = "Register & start your assessment";
+      $("candidate-card-subtitle").textContent =
+        "Upload your resume, then complete 30 technical, 30 aptitude, and 5 speaking questions.";
+      const cPill = $("candidate-pill");
+      cPill.querySelector(".pill-dot").className = "pill-dot";
+      cPill.querySelector(".pill-dot").style.background = "#22c55e";
+      cPill.lastChild.textContent = " Idle";
+
+      updateCameraStatus(false);
+      renderProctorEvents();
+      renderAdminView();
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = $("name").value.trim();
+      const email = $("email").value.trim();
+      const experience = $("experience").value;
+      const role = $("role").value.trim();
+      const resumeInput = $("resume");
+      const resumeName = resumeInput.files[0]?.name || "";
+
+      if (!name || !email || !experience || !role) return;
+
+      state.candidate = { name, email, experience, role, resumeName };
+      state.skills = mockExtractSkills(name, role, resumeName);
+      generateQuestionSet(state.skills);
+
+      // Show skills
+      const chips = $("skill-chips");
+      chips.innerHTML = "";
+      state.skills.forEach((s) => {
+        const div = document.createElement("div");
+        div.className = "chip";
+        div.textContent = s;
+        chips.appendChild(div);
+      });
+      $("skill-preview").style.display = "block";
+
+      // Visual feedback
+      const cPill = $("candidate-pill");
+      cPill.querySelector(".pill-dot").className = "pill-dot";
+      cPill.querySelector(".pill-dot").style.background = "#22c55e";
+      cPill.lastChild.textContent = " Generating…";
+
+      updateLatencyLabel();
+      setTimeout(() => {
+        goToAssessment();
+      }, 600);
+    }
+
+    function handleNext(skip = false) {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      const isSpeaking = q.type === "speaking";
+
+      let answerText = "";
+      if (!isSpeaking) {
+        answerText = $("answer-input").value;
+      }
+
+      if (!skip) {
+        let scoreObj = null;
+        let score = 0;
+        let weight = 1;
+        let difficulty = q.difficulty;
+
+        if (q.type === "technical") {
+          scoreObj = scoreAnswer(q, answerText);
+          score = scoreObj.score;
+          weight = scoreObj.weight;
+          difficulty = scoreObj.difficulty;
+        } else if (q.type === "aptitude") {
+          score = scoreAptitude(answerText);
+        } else if (q.type === "speaking") {
+          const hasAudio = state.speakingAudio.some((a) => a.questionId === q.id);
+          score = scoreSpeaking(hasAudio);
+        }
+
+        state.answers.push({
+          questionId: q.id,
+          type: q.type,
+          text: answerText,
+          score,
+          weight,
+          difficulty
+        });
+      } else {
+        state.answers.push({
+          questionId: q.id,
+          type: q.type,
+          text: "",
+          score: 0,
+          weight: 1,
+          difficulty: q.difficulty
+        });
+      }
+
+      if (state.currentIndex >= state.questions.length - 1) {
+        goToSummary();
+      } else {
+        state.currentIndex += 1;
+        updateQuestionUI();
+      }
+    }
+
+    function handleTabSwitch(tab) {
+      if (tab === "candidate") {
+        $("candidate-pane").style.display = "block";
+        $("admin-pane").style.display = "none";
+      } else {
+        $("candidate-pane").style.display = "none";
+        $("admin-pane").style.display = "block";
+      }
+      document
+        .querySelectorAll(".tab-button")
+        .forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
+    }
+
+    function initAdminAuth() {
+      $("btn-admin-login").addEventListener("click", () => {
+        const pass = $("admin-pass").value;
+        if (pass !== "admin123") {
+          $("admin-login-error").style.display = "block";
+          return;
+        }
+        $("admin-login-error").style.display = "none";
+        $("admin-login").style.display = "none";
+        $("admin-dashboard").style.display = "block";
+        renderAdminView();
+      });
+      $("btn-admin-logout").addEventListener("click", () => {
+        $("admin-dashboard").style.display = "none";
+        $("admin-login").style.display = "block";
+      });
+    }
+
+    function initProctoringEvents() {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          addProctorEvent("tab_switch", "User switched away from tab");
+        }
+      });
+      window.addEventListener("blur", () => {
+        addProctorEvent("tab_switch", "Window lost focus");
+      });
+    }
+
+    function init() {
+      // Tab switching
+      document.querySelectorAll(".tab-button").forEach((btn) => {
+        btn.addEventListener("click", () => handleTabSwitch(btn.dataset.tab));
+      });
+
+      // Candidate registration
+      $("register-form").addEventListener("submit", handleRegisterSubmit);
+
+      // Assessment controls
+      $("btn-next").addEventListener("click", () => handleNext(false));
+      $("btn-skip").addEventListener("click", () => handleNext(true));
+
+      // Speaking buttons
+      $("btn-start-record").addEventListener("click", startRecording);
+      $("btn-stop-record").addEventListener("click", stopRecording);
+
+      // Reset
+      $("btn-reset").addEventListener("click", resetDemo);
+
+      // Camera
+      $("btn-toggle-camera").addEventListener("click", toggleCamera);
+
+      // Admin
+      initAdminAuth();
+
+      // Proctoring
+      initProctoringEvents();
+
+      // Initial render
+      resetDemo();
+    }
+
+    window.addEventListener("load", init);
+  </script>
+</body>
+</html>
